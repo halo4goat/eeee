@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Proxy</title>
+<style>
+  :root { --chrome: #17424a; --bar: #e4efec; --ink: #10272c; --mark: #f2b134; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; color: var(--ink); background: var(--bar); }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { padding: 6px 10px; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--mark); }
+  #strip { display: flex; gap: 2px; padding: 6px 6px 0; background: var(--chrome); overflow-x: auto; }
+  .tab { display: flex; flex: 0 1 220px; min-width: 90px; color: #fff; border-radius: 9px 9px 0 0; }
+  .tab button:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
+  .tab[aria-current] { background: var(--bar); color: var(--ink); }
+  #plus { color: #fff; }
+  form { display: flex; gap: 4px; padding: 6px; }
+  #address { flex: 1; min-width: 0; padding: 6px 14px; background: #fff; border-radius: 20px; }
+  #status:not(:empty) { padding: 6px 12px; background: var(--mark); }
+  #stage { flex: 1; min-height: 0; background: #fff; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  iframe[hidden] { display: none; }
+</style>
+<body>
+  <div id="strip"><button id="plus" aria-label="New tab">+</button></div>
+  <form id="nav">
+    <button type="button" id="back" aria-label="Back">←</button>
+    <button type="button" id="forward" aria-label="Forward">→</button>
+    <button type="button" id="reload" aria-label="Reload">↻</button>
+    <input id="address" aria-label="Address or search" placeholder="Search or type an address" autocomplete="off" spellcheck="false">
+    <button type="button" id="settings">Server</button>
+  </form>
+  <p id="status" role="status"></p>
+  <main id="stage"></main>
+  <script src="scramjet/scramjet.js"></script>
+  <script src="controller/controller.api.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
