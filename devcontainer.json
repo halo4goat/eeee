@@ -1,0 +1,8 @@
+{
+  "name": "tab-proxy",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Tab Proxy" } },
+  "postCreateCommand": "npm ci && npm run build",
+  "postAttachCommand": "npm start"
+}
