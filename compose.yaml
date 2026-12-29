@@ -1,0 +1,15 @@
+services:
+  proxy:
+    build: .
+    restart: unless-stopped
+    environment:
+      PROXY_KEY: ${PROXY_KEY:?set PROXY_KEY in .env}
+      PUBLIC_HOST: ${DOMAIN:?set DOMAIN in .env}
+  caddy: # gets and renews the HTTPS certificate
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to proxy:8080
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+volumes:
+  caddy:
