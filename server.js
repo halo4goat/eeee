@@ -6,7 +6,7 @@ import { server as wisp } from '@mercuryworkshop/wisp-js/server';
 
 const PORT = Number(process.env.PORT || 8080);
 const ROOT = join(import.meta.dirname, 'dist');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
 const KEY_FILE = join(import.meta.dirname, '.key');
 let KEY = process.env.PROXY_KEY || (existsSync(KEY_FILE) && readFileSync(KEY_FILE, 'utf8').trim());
 if (!KEY) writeFileSync(KEY_FILE, (KEY = randomBytes(16).toString('hex')), { mode: 0o600 });

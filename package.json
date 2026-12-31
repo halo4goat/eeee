@@ -1,5 +1,5 @@
 {
-  "name": "tab-proxy",
+  "name": "hyperion",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

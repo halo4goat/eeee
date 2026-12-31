@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tab-proxy
+    name: hyperion
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build
