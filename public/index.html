@@ -2,7 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tab Proxy</title>
+<title>Hyperion</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
   :root { --chrome: #17424a; --bar: #e4efec; --ink: #10272c; --mark: #f2b134; }
   * { box-sizing: border-box; margin: 0; }
@@ -15,6 +16,7 @@
   .tab { display: flex; flex: 0 1 220px; min-width: 90px; color: #fff; border-radius: 9px 9px 0 0; }
   .tab button:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
   .tab[aria-current] { background: var(--bar); color: var(--ink); }
+  #strip img { flex: none; align-self: center; margin: 0 4px 6px 0; }
   #plus { color: #fff; }
   form { display: flex; gap: 4px; padding: 6px; }
   #address { flex: 1; min-width: 0; padding: 6px 14px; background: #fff; border-radius: 20px; }
@@ -24,7 +26,7 @@
   iframe[hidden] { display: none; }
 </style>
 <body>
-  <div id="strip"><button id="plus" aria-label="New tab">+</button></div>
+  <div id="strip"><img src="logo.svg" alt="Hyperion" width="28" height="28"><button id="plus" aria-label="New tab">+</button></div>
   <form id="nav">
     <button type="button" id="back" aria-label="Back">←</button>
     <button type="button" id="forward" aria-label="Forward">→</button>
