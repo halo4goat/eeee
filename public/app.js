@@ -19,9 +19,10 @@ const toUrl = (text) =>
 function select(tab) {
   active = tab;
   for (const t of tabs) {
-    t.el.hidden = t !== tab;
+    t.el.hidden = t !== tab || t.home;
     t.chip.ariaCurrent = t === tab ? 'page' : null;
   }
+  $('home').hidden = !tab.home;
   $('address').value = tab.url;
 }
 
@@ -56,14 +57,46 @@ function newTab(url) {
     newTab(link.href); // Scramjet's hooked getter already returns the site's own URL
   }, true);
   tabs.push(tab);
-  select(tab);
+  active = tab;
+  if (!url) [tab.history, tab.at] = [[''], 0];
+  load(tab, url ?? '');
+  if (!url) $('search').focus();
+}
+
+// '' is the new tab page
+function load(tab, url) {
+  tab.home = !url;
   if (url) tab.frame.go(url);
-  else $('address').focus();
+  else {
+    tab.el.src = 'about:blank'; // also stops whatever was playing
+    tab.url = '';
+    tab.name.textContent = 'New tab';
+  }
+  if (tab !== active) return;
+  select(tab);
+  $('address').value = url;
+}
+
+const SHORTCUTS = {
+  YouTube: 'https://www.youtube.com',
+  Wikipedia: 'https://en.wikipedia.org',
+  Reddit: 'https://www.reddit.com',
+  Twitch: 'https://www.twitch.tv',
+  SoundCloud: 'https://soundcloud.com',
+  GitHub: 'https://github.com',
+};
+for (const [label, url] of Object.entries(SHORTCUTS)) {
+  const tile = document.createElement('button');
+  tile.dataset.letter = label[0];
+  tile.textContent = label;
+  tile.onclick = () => load(active, url);
+  $('links').append(tile);
 }
 
 // Per-tab history: the iframe's own history.back() is shared by all tabs.
 setInterval(() => {
   for (const t of tabs) {
+    if (t.home) continue;
     try {
       const { href } = t.el.contentWindow.location;
       if (href === 'about:blank') continue;
@@ -81,20 +114,32 @@ setInterval(() => {
 
 function step(delta) {
   const url = active?.history[active.at + delta];
-  if (!url) return;
+  if (url === undefined) return;
   active.at += delta;
-  active.frame.go(url);
+  load(active, url);
 }
 $('back').onclick = () => step(-1);
 $('forward').onclick = () => step(1);
-$('reload').onclick = () => active?.frame.reload();
+$('reload').onclick = () => active?.home === false && active.frame.reload();
+$('home-btn').onclick = () => {
+  if (active?.home !== false) return;
+  active.history.splice(++active.at, Infinity, '');
+  load(active, '');
+};
+$('find').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('search').value.trim();
+  if (!text) return;
+  $('search').value = '';
+  load(active, toUrl(text));
+};
 $('plus').onclick = () => active && newTab();
 $('nav').onsubmit = (e) => {
   e.preventDefault();
   const text = $('address').value.trim();
   if (!text || !active) return;
   $('address').blur();
-  active.frame.go(toUrl(text));
+  load(active, toUrl(text));
 };
 $('settings').onclick = () => {
   const next = prompt('Proxy server address (empty = default)', server);

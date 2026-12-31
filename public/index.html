@@ -5,7 +5,7 @@
 <title>Hyperion</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
-  :root { --chrome: #17424a; --bar: #e4efec; --ink: #10272c; --mark: #f2b134; }
+  :root { color-scheme: dark; --chrome: #0e1014; --bar: #1b1e25; --field: #2a2e37; --ink: #eceae4; --dim: #a5a9b2; --mark: #f2b134; }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
   body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; color: var(--ink); background: var(--bar); }
@@ -13,17 +13,25 @@
   button { padding: 6px 10px; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--mark); }
   #strip { display: flex; gap: 2px; padding: 6px 6px 0; background: var(--chrome); overflow-x: auto; }
-  .tab { display: flex; flex: 0 1 220px; min-width: 90px; color: #fff; border-radius: 9px 9px 0 0; }
+  #strip img { flex: none; align-self: center; margin: 0 4px 6px 0; }
+  .tab { display: flex; flex: 0 1 220px; min-width: 90px; color: var(--dim); border-radius: 9px 9px 0 0; }
   .tab button:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
   .tab[aria-current] { background: var(--bar); color: var(--ink); }
-  #strip img { flex: none; align-self: center; margin: 0 4px 6px 0; }
-  #plus { color: #fff; }
   form { display: flex; gap: 4px; padding: 6px; }
-  #address { flex: 1; min-width: 0; padding: 6px 14px; background: #fff; border-radius: 20px; }
-  #status:not(:empty) { padding: 6px 12px; background: var(--mark); }
-  #stage { flex: 1; min-height: 0; background: #fff; }
+  #address, #search { flex: 1; min-width: 0; padding: 6px 14px; background: var(--field); border-radius: 26px; }
+  #status:not(:empty) { padding: 6px 12px; background: var(--mark); color: #17130a; }
+  #stage { flex: 1; min-height: 0; }
   iframe { display: block; width: 100%; height: 100%; border: 0; }
-  iframe[hidden] { display: none; }
+  iframe[hidden], #home[hidden] { display: none; }
+  #home { display: flex; flex-direction: column; align-items: center; gap: 24px; height: 100%; overflow: auto; padding: 10vh 20px 20px; }
+  #home > * { flex: none; }
+  #find { width: min(560px, 100%); }
+  #search { padding: 12px 20px; font-size: 16px; }
+  #links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 560px; }
+  #links button { width: 84px; color: var(--dim); border-radius: 12px; }
+  #links button:hover { background: var(--field); color: var(--ink); }
+  #links button::before { content: attr(data-letter); display: grid; place-items: center; width: 44px; height: 44px; margin: 2px auto 8px; border-radius: 50%; background: var(--field); color: var(--mark); font-size: 18px; font-weight: 600; }
+  #links button:hover::before { background: var(--bar); }
 </style>
 <body>
   <div id="strip"><img src="logo.svg" alt="Hyperion" width="28" height="28"><button id="plus" aria-label="New tab">+</button></div>
@@ -31,11 +39,18 @@
     <button type="button" id="back" aria-label="Back">←</button>
     <button type="button" id="forward" aria-label="Forward">→</button>
     <button type="button" id="reload" aria-label="Reload">↻</button>
+    <button type="button" id="home-btn" aria-label="Home">⌂</button>
     <input id="address" aria-label="Address or search" placeholder="Search or type an address" autocomplete="off" spellcheck="false">
     <button type="button" id="settings">Server</button>
   </form>
   <p id="status" role="status"></p>
-  <main id="stage"></main>
+  <main id="stage">
+    <section id="home" hidden>
+      <img src="logo.svg" alt="Hyperion" width="96" height="96">
+      <form id="find"><input id="search" aria-label="Search or type an address" placeholder="Search or type an address" autocomplete="off" spellcheck="false"></form>
+      <nav id="links" aria-label="Shortcuts"></nav>
+    </section>
+  </main>
   <script src="scramjet/scramjet.js"></script>
   <script src="controller/controller.api.js"></script>
   <script type="module" src="app.js"></script>
