@@ -4,10 +4,12 @@ const status = (text) => ($('status').textContent = text);
 const tabs = [];
 let controller, active;
 
-let server = localStorage.getItem('server');
+const DEFAULT_SERVER = 'wss://anura.pro/';
+let saved = localStorage.getItem('wisp');
 const linked = new URLSearchParams(location.hash.slice(1)).get('server');
-if (linked && (!server || server === linked || confirm(`Switch proxy server to ${linked}?`))) localStorage.setItem('server', (server = linked));
+if (linked && (!saved || saved === linked || confirm(`Switch proxy server to ${linked}?`))) localStorage.setItem('wisp', (saved = linked));
 if (linked) history.replaceState(null, '', base);
+const server = saved || DEFAULT_SERVER;
 
 const toUrl = (text) =>
   /^https?:\/\//i.test(text) ? text
@@ -26,6 +28,9 @@ function select(tab) {
 function newTab(url) {
   const [el, chip, name, close] = ['iframe', 'div', 'button', 'button'].map((tag) => document.createElement(tag));
   el.title = 'Web page';
+  // lets sites autoplay video and go fullscreen inside the tab
+  el.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write';
+  el.allowFullscreen = true;
   chip.className = 'tab';
   name.textContent = 'New tab';
   close.textContent = '×';
@@ -92,17 +97,18 @@ $('nav').onsubmit = (e) => {
   active.frame.go(toUrl(text));
 };
 $('settings').onclick = () => {
-  const next = prompt('Server address (wss://…/wisp/KEY/)', server ?? '');
+  const next = prompt('Proxy server address (empty = default)', server);
   if (next === null) return;
-  localStorage.setItem('server', next.trim());
+  if (next.trim()) localStorage.setItem('wisp', next.trim());
+  else localStorage.removeItem('wisp');
   location.reload();
 };
 
 async function start() {
-  if (!/^wss?:\/\/.+\/$/.test(server ?? '')) return status('Open the link printed by the server, or press Server and paste the address (it ends in /).');
+  if (!/^wss?:\/\/.+\/$/.test(server)) return status('The server address must start with wss:// and end with /. Press Server to fix it.');
   const probe = new WebSocket(server);
   probe.onopen = () => probe.close();
-  probe.onerror = () => status('Cannot reach the server. Check that the Codespace is running and, from GitHub Pages, that port 8080 is Public.');
+  probe.onerror = () => status(`Cannot reach ${server}. Press Server to use a different one.`);
 
   await navigator.serviceWorker.register('sw.js');
   const { active: worker } = await navigator.serviceWorker.ready;
